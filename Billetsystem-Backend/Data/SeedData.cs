@@ -9,7 +9,7 @@ public class SeedData
         if (context.Forestillinger.Any()) return;
 
         context.Forestillinger.AddRange(
-            new Forestillinger
+            new Forestilling
             {
                 Titel = "Hamlet – genopført",
                 TeatersalId = 1,
@@ -19,7 +19,7 @@ public class SeedData
                 BilledeUrl = "/images/hamlet.png"
             },
 
-            new Forestillinger
+            new Forestilling
             {
                 Titel = "Frøken Julie",
                 TeatersalId = 2,
@@ -29,7 +29,7 @@ public class SeedData
                 BilledeUrl = "/images/frkjulie.png"
             },
 
-            new Forestillinger
+            new Forestilling
             {
                 Titel = "Julekalender på scenen",
                 TeatersalId = 2,
@@ -39,7 +39,7 @@ public class SeedData
                 BilledeUrl = "/images/julekalender.png"
             },
 
-            new Forestillinger
+            new Forestilling
             {
                 Titel = "Kammerkammerat",
                 TeatersalId = 2,
@@ -49,7 +49,7 @@ public class SeedData
                 BilledeUrl = "/images/kammerkammerat.png"
             },
 
-            new Forestillinger
+            new Forestilling
             {
                 Titel = "Opera i parketten",
                 TeatersalId = 1,
@@ -59,7 +59,7 @@ public class SeedData
                 BilledeUrl = "/images/opera.png"
             },
 
-            new Forestillinger
+            new Forestilling
             {
                 Titel = "Sæsonafslutning: Galla",
                 TeatersalId = 1,

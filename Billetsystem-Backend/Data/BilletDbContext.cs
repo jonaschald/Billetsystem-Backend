@@ -8,6 +8,6 @@ public class BilletDbContext : DbContext
     public BilletDbContext(DbContextOptions<BilletDbContext> options)
         : base(options) {}
     
-    public DbSet<Forestillinger> Forestillinger => Set<Forestillinger>();
+    public DbSet<Forestilling> Forestillinger => Set<Forestilling>();
     public DbSet<Teatersal> Teatersale => Set<Teatersal>();
 }
