@@ -1,5 +1,6 @@
 ﻿using Billetsystem_Backend.DTOs;
 using Billetsystem_Backend.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Billetsystem_Backend.Controllers;
@@ -18,6 +19,7 @@ public class AuthController : ControllerBase
     }
     
     [HttpPost("login")]
+    [AllowAnonymous]
     public async Task<ActionResult> Login(LoginDTO login)
     {
         var user = await _authService.LoginAsync(login);
@@ -31,6 +33,7 @@ public class AuthController : ControllerBase
         {
             Token = token,
             Navn = user.Navn,
+            Rolle = user.Rolle.Navn,
         });
     }
 }

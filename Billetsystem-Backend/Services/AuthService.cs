@@ -18,7 +18,9 @@ public class AuthService : IAuthService
 
     public async Task<Bruger?> LoginAsync(LoginDTO loginDto)
     {
-        var bruger = await _dbContext.Brugere.SingleOrDefaultAsync(u => u.Email == loginDto.Email);
+        var bruger = await _dbContext.Brugere
+            .Include(u => u.Rolle)
+            .SingleOrDefaultAsync(u => u.Email == loginDto.UsernameOrEmail || u.Navn == loginDto.UsernameOrEmail);
 
         if (bruger is null)
         {
