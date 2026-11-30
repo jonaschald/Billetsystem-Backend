@@ -1,22 +1,29 @@
-﻿using Billetsystem_Backend.Models;
+﻿using System.Runtime.CompilerServices;
+using Billetsystem_Backend.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace Billetsystem_Backend.Data;
 
 public class SeedData
 {
+    private static readonly PasswordHasher<Bruger> PasswordHasher = new();
+    
     public static void Initialize(BilletDbContext context)
     {
+        var adminRolle = new Rolle
+        {
+            Navn = "Administrator",
+        };
+        var kontrolloerRolle = new Rolle
+        {
+            Navn = "Billetkontrolløren",
+        };
+        
         if (!context.Roller.Any())
         {
             context.Roller.AddRange(
-                new Rolle 
-                {
-                    Navn = "Administrator"
-                },
-                new Rolle
-                {
-                    Navn = "Billetkontrolløren" 
-                }
+                adminRolle,
+                kontrolloerRolle
             );
         }
 
@@ -100,6 +107,30 @@ public class SeedData
                 );
         }
 
+        if (!context.Brugere.Any())
+        {
+            var adminBruger = new Bruger
+            {
+                Email = "admin@mail.dk",
+                Navn = "admin",
+                Rolle = adminRolle
+            };
+            adminBruger.PasswordHash = PasswordHasher.HashPassword(adminBruger, "admin123");
+
+            var kontrolloerBruger = new Bruger
+            {
+                Email = "kontrolloer@mail.dk",
+                Navn = "kontrollør",
+                Rolle = kontrolloerRolle
+            };
+            kontrolloerBruger.PasswordHash = PasswordHasher.HashPassword(adminBruger, "kontr123");
+            
+            context.Brugere.AddRange(
+                adminBruger,
+                kontrolloerBruger
+            );
+        }
+        
         context.SaveChanges();
     }
 }
