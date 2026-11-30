@@ -136,6 +136,7 @@ public class SeedData
         new Opfoerelse { Id = 49, ForestillingId = 6, Dato = new DateOnly(2028, 5, 20), Tid = "19:00", Status = OpfoerelseStatus.Åben }
         );
 
+        
         context.SaveChanges();
     }
 }
