@@ -35,7 +35,7 @@ public class ForestillingerController : ControllerBase
     // Metode der omdanner Forestilling (model) til ForestillingDto
     private static ForestillingDto ToForestillingDto(Forestilling fo) => new()
     {
-        ForestillingId = fo.Id,
+        Id = fo.Id,
         Title = fo.Titel,
         KortBeskrivelse = fo.KortBeskrivelse,
         BilledeUrl = fo.BilledeUrl
