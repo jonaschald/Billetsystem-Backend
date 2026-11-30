@@ -1,5 +1,6 @@
 using System.Text;
 using Billetsystem_Backend.Data;
+using Billetsystem_Backend.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -47,6 +48,9 @@ builder.Services.AddCors(options =>
 
 // Tilføj backend sundhed check
 builder.Services.AddHealthChecks();
+
+// Registrer Services
+builder.Services.AddScoped<IForestillingService, ForestillingService>();
 
 // Lav appen
 var app = builder.Build();

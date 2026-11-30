@@ -1,6 +1,7 @@
 using Billetsystem_Backend.Data;
 using Billetsystem_Backend.DTOs;
 using Billetsystem_Backend.Models;
+using Billetsystem_Backend.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,32 +13,19 @@ namespace Billetsystem_Backend.Controllers;
 public class ForestillingerController : ControllerBase
 {
     private BilletDbContext _context;
+    private IForestillingService _forestillingService;
 
-    public ForestillingerController(BilletDbContext context)
+    public ForestillingerController(IForestillingService forestillingService, BilletDbContext context)
     {
+        _forestillingService = forestillingService;
         _context = context;
     }
     
-    // Metode der henter en liste med forestillinger fra databasen og omdanner dem
-    // til DTO'er, så de relevante oplysninger kan vises i oversigten i frontenden
+    // Metode der henter en liste med offentlige forestillinger via vores ForestillingService, så de kan vises på forsiden
     [HttpGet]
-    public ActionResult<List<ForestillingDto>> Get()
+    public async Task<ActionResult<List<ForestillingDto>>> GetForestillinger()
     {
-        var forestillinger = _context.Forestillinger
-            .AsNoTracking()
-            .ToList()
-            .Select(ToForestillingDto)
-            .ToList();
-        
+        var forestillinger = await _forestillingService.GetForestillingerAsync();
         return Ok(forestillinger);
     }
-    
-    // Metode der omdanner Forestilling (model) til ForestillingDto
-    private static ForestillingDto ToForestillingDto(Forestilling fo) => new()
-    {
-        Id = fo.Id,
-        Title = fo.Titel,
-        KortBeskrivelse = fo.KortBeskrivelse,
-        BilledeUrl = fo.BilledeUrl
-    };
 }
