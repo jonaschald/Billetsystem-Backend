@@ -5,4 +5,5 @@ namespace Billetsystem_Backend.Services;
 public interface IForestillingService
 {
     Task<List<ForestillingDto>> GetForestillingerAsync();
+    Task<ForestillingDetaljeDto?> GetDetaljerAsync(int id);
 }

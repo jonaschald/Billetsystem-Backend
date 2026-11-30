@@ -28,4 +28,16 @@ public class ForestillingerController : ControllerBase
         var forestillinger = await _forestillingService.GetForestillingerAsync();
         return Ok(forestillinger);
     }
+    
+    // Metode der henter detaljer og tilhørende opførsler for den valgte forestilling
+    [HttpGet("{id}")]
+    public async Task<ActionResult<ForestillingDetaljeDto>> GetDetaljer(int id)
+    {
+        var forestilling = await _forestillingService.GetDetaljerAsync(id);
+        if (forestilling == null)
+        {
+            return NotFound();
+        }
+        return Ok(forestilling);
+    }
 }

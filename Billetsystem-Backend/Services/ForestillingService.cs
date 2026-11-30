@@ -28,4 +28,41 @@ public class ForestillingService : IForestillingService
             })
             .ToListAsync();
     }
+
+    // Henter detalje om den valgte offentlige forestilling
+    public async Task<ForestillingDetaljeDto?> GetDetaljerAsync(int id)
+    {
+        var forestilling = await _context.Forestillinger
+            .AsNoTracking()
+            .Where(f => f.Id == id && f.SalgsType == SalgsType.Offentligt)
+            .Select(f => new ForestillingDetaljeDto
+            {
+                Id = f.Id,
+                Titel = f.Titel,
+                Beskrivelse = f.Beskrivelse,
+                BilledeUrl = f.BilledeUrl
+            })
+            .FirstOrDefaultAsync();
+
+        if (forestilling == null)
+        {
+            return null;
+        }
+ 
+        // Henter en liste med forestillingens opførsler
+        forestilling.Opfoerelser = await _context.Opfoerelser
+            .AsNoTracking()
+            .Where(o => o.ForestillingId == id)
+            .OrderBy(o => o.Dato)
+            .ThenBy(o => o.Tid)
+            .Select(o => new OpfoerelseDto
+            {
+                Id = o.Id,
+                Dato = o.Dato,
+                Tid = o.Tid
+            })
+            .ToListAsync();
+            
+        return forestilling;
+    }
 }
