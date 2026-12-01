@@ -11,4 +11,6 @@ public class BilletDbContext : DbContext
     public DbSet<Forestilling> Forestillinger => Set<Forestilling>();
     public DbSet<Teatersal> Teatersale => Set<Teatersal>();
     public DbSet<Opfoerelse> Opfoerelser => Set<Opfoerelse>();
+    public DbSet<Plads> Pladser => Set<Plads>();
+    public DbSet<Priskategori> Priskategorier => Set<Priskategori>();
 }
