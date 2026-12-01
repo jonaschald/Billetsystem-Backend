@@ -51,6 +51,7 @@ builder.Services.AddHealthChecks();
 
 // Registrer Services
 builder.Services.AddScoped<IForestillingService, ForestillingService>();
+builder.Services.AddScoped<IBilletbestillingService, BilletbestillingService>();
 
 // Lav appen
 var app = builder.Build();
