@@ -1,4 +1,4 @@
-﻿using Billetsystem_Backend.Models;
+using Billetsystem_Backend.Models;
 
 namespace Billetsystem_Backend.Data;
 
