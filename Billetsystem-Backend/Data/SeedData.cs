@@ -75,6 +75,8 @@ public static class SeedData
                 }
             );
         }
+
+        context.SaveChanges();
     }
 
     private static void TilføjPriskategorier(BilletDbContext context)
@@ -104,7 +106,26 @@ public static class SeedData
         }
     }
 
-    private static void TilføjOpfoerelser(BilletDbContext context)
+    private static void TilføjBilletTyper(BilletDbContext context)
+    {
+        if (!context.BilletTyper.Any())
+        {
+            context.BilletTyper.AddRange(
+                new BilletType
+                {
+                    Type = "Voksen",
+                    Beskrivelse = "Almindelig billet"
+                },
+                new BilletType
+                {
+                    Type = "Barn",
+                    Beskrivelse = "Børn under 12 år (kategori C-pris)"
+                }
+            );
+        }
+    }
+
+    private static void TilføjForestillinger(BilletDbContext context)
     {
         if (context.Forestillinger.Any()) return;
 
@@ -169,7 +190,11 @@ public static class SeedData
                 BilledeUrl = "/images/galla.png"
             }
         );
-        
+        context.SaveChanges();
+    }
+
+    private static void TilføjOpfoerelser(BilletDbContext context)
+    {
         if (context.Opfoerelser.Any()) return;
         
         context.Opfoerelser.AddRange(
@@ -235,9 +260,6 @@ public static class SeedData
         // Forestilling 6
         new Opfoerelse { Id = 49, ForestillingId = 6, Dato = new DateOnly(2028, 5, 20), Tid = "19:00", Status = OpfoerelseStatus.Åben }
         );
-
-        
-        context.SaveChanges();
     }
     
     private static readonly PasswordHasher<Bruger> PasswordHasher = new();
@@ -255,6 +277,12 @@ public static class SeedData
         
         // Tilføj priskategorier
         TilføjPriskategorier(context);
+        
+        //Tilføj billetTyper
+        TilføjBilletTyper(context);
+        
+        // Tilføj forestillinger
+        TilføjForestillinger(context);
         
         // Tilføj opførelser
         TilføjOpfoerelser(context);

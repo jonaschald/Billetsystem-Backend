@@ -68,6 +68,17 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
     Console.WriteLine($"Database: {db.Database.GetDbConnection().Database}");
 
+    Console.WriteLine("Alle migrationer:");
+    foreach(var migration in db.Database.GetMigrations())
+        Console.WriteLine(migration);
+    Console.WriteLine("Anvendte migrations:");
+    foreach(var migration in db.Database.GetAppliedMigrations())
+        Console.WriteLine(migration);
+    Console.WriteLine("Tabeller:");
+    var tables1 = db.Model.GetEntityTypes();
+    foreach(var table in tables1)
+        Console.WriteLine(table.GetTableName());
+    
     var tables = db.Database.GetAppliedMigrations();
     Console.WriteLine("Applied migrations:");
 

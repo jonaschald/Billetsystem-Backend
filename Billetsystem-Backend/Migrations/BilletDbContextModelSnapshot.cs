@@ -88,7 +88,7 @@ namespace Billetsystem_Backend.Migrations
                     b.HasIndex("OpfoerelseId", "PladsId")
                         .IsUnique();
 
-                    b.ToTable("Billeter", (string)null);
+                    b.ToTable("Billetter", (string)null);
                 });
 
             modelBuilder.Entity("Billetsystem_Backend.Models.BilletType", b =>

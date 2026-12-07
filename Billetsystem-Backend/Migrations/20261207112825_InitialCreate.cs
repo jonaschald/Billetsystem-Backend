@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Billetsystem_Backend.Migrations
 {
     /// <inheritdoc />
-    public partial class Auth : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -243,7 +243,7 @@ namespace Billetsystem_Backend.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "Billeter",
+                name: "Billetter",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -256,27 +256,27 @@ namespace Billetsystem_Backend.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Billeter", x => x.Id);
+                    table.PrimaryKey("PK_Billetter", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Billeter_Bestillinger_BestillingId",
+                        name: "FK_Billetter_Bestillinger_BestillingId",
                         column: x => x.BestillingId,
                         principalTable: "Bestillinger",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Billeter_BilletTyper_BilletTypeId",
+                        name: "FK_Billetter_BilletTyper_BilletTypeId",
                         column: x => x.BilletTypeId,
                         principalTable: "BilletTyper",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Billeter_Opfoerelser_OpfoerelseId",
+                        name: "FK_Billetter_Opfoerelser_OpfoerelseId",
                         column: x => x.OpfoerelseId,
                         principalTable: "Opfoerelser",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Billeter_Pladser_PladsId",
+                        name: "FK_Billetter_Pladser_PladsId",
                         column: x => x.PladsId,
                         principalTable: "Pladser",
                         principalColumn: "Id",
@@ -295,24 +295,24 @@ namespace Billetsystem_Backend.Migrations
                 column: "OpfoerelseId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Billeter_BestillingId",
-                table: "Billeter",
+                name: "IX_Billetter_BestillingId",
+                table: "Billetter",
                 column: "BestillingId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Billeter_BilletTypeId",
-                table: "Billeter",
+                name: "IX_Billetter_BilletTypeId",
+                table: "Billetter",
                 column: "BilletTypeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Billeter_OpfoerelseId_PladsId",
-                table: "Billeter",
+                name: "IX_Billetter_OpfoerelseId_PladsId",
+                table: "Billetter",
                 columns: new[] { "OpfoerelseId", "PladsId" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Billeter_PladsId",
-                table: "Billeter",
+                name: "IX_Billetter_PladsId",
+                table: "Billetter",
                 column: "PladsId");
 
             migrationBuilder.CreateIndex(
@@ -345,7 +345,7 @@ namespace Billetsystem_Backend.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Billeter");
+                name: "Billetter");
 
             migrationBuilder.DropTable(
                 name: "Brugere");

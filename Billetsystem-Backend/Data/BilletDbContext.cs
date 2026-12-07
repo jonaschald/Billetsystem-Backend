@@ -24,7 +24,7 @@ public class BilletDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         // Angiver tabelnavnet i databasen
-        modelBuilder.Entity<Billet>().ToTable("Billeter");
+        modelBuilder.Entity<Billet>().ToTable("Billetter");
 
         // Sikrer, at en plads ikke kan sælges flere gange
         // til den samme opførelse

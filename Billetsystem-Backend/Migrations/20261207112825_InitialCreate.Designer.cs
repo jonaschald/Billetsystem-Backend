@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Billetsystem_Backend.Migrations
 {
     [DbContext(typeof(BilletDbContext))]
-    [Migration("20261207083332_Auth")]
-    partial class Auth
+    [Migration("20261207112825_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -91,7 +91,7 @@ namespace Billetsystem_Backend.Migrations
                     b.HasIndex("OpfoerelseId", "PladsId")
                         .IsUnique();
 
-                    b.ToTable("Billeter", (string)null);
+                    b.ToTable("Billetter", (string)null);
                 });
 
             modelBuilder.Entity("Billetsystem_Backend.Models.BilletType", b =>
