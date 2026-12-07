@@ -66,6 +66,13 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<BilletDbContext>();
     
     db.Database.Migrate();
+    Console.WriteLine($"Database: {db.Database.GetDbConnection().Database}");
+
+    var tables = db.Database.GetAppliedMigrations();
+    Console.WriteLine("Applied migrations:");
+
+    foreach (var migration in tables)
+        Console.WriteLine(migration);
     SeedData.Initialize(db);
 }
 
@@ -86,6 +93,5 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHealthChecks("/health");
-app.MapControllers();
 
 app.Run();

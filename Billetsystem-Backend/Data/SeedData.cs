@@ -1,13 +1,127 @@
 using Billetsystem_Backend.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace Billetsystem_Backend.Data;
 
-public class SeedData
+public static class SeedData
 {
+    private static void TilføjRoller(BilletDbContext context)
+    {
+        if (!context.Roller.Any())
+        {
+            context.Roller.AddRange(
+                new Rolle
+                {
+                    Navn = "Administrator"
+                },
+                new Rolle
+                {
+                    Navn = "BilletKontrollør"
+                }
+            );
+
+            context.SaveChanges();
+        }
+    }
+    
+    private static void TilføjBrugere(BilletDbContext context)
+    {
+        if (!context.Brugere.Any())
+        {
+            var adminRolle = context.Roller.Single(p => p.Navn == "Administrator");
+            var kontrolloerRolle = context.Roller.Single(p => p.Navn == "BilletKontrollør");
+
+            var admin = new Bruger
+            {
+                Navn = "admin",
+                Email = "admin@mail.dk",
+                Rolle = adminRolle
+            };
+
+            var kontrolloer = new Bruger
+            {
+                Navn = "billetkontrol",
+                Email = "billet@mail.dk",
+                Rolle = kontrolloerRolle
+            };
+
+            var adminPassword = PasswordHasher.HashPassword(admin, "admin123");
+            var kontrolloerPassword = PasswordHasher.HashPassword(kontrolloer, "kontrol123");
+            
+            admin.PasswordHash = adminPassword;
+            kontrolloer.PasswordHash = kontrolloerPassword;
+            
+            context.Brugere.AddRange(
+                admin,
+                kontrolloer
+            );
+        }
+    }
+
+    private static void TilføjTeatersale(BilletDbContext context)
+    {
+        if (!context.Teatersale.Any())
+        {
+            context.Teatersale.AddRange(
+                new Teatersal
+                {
+                    Navn = "Store sal",
+                    Kapacitet = 420
+                },
+                new Teatersal
+                {
+                    Navn = "Lille sal",
+                    Kapacitet = 140
+                }
+            );
+        }
+    }
+
+    private static void TilføjPriskategorier(BilletDbContext context)
+    {
+        if (!context.Priskategorier.Any())
+        {
+            context.Priskategorier.AddRange(
+                new Priskategori
+                {
+                    Kategori = "A",
+                    Pris = 320,
+                    Farve = "Rød"
+                },
+                new Priskategori
+                {
+                    Kategori = "B",
+                    Pris = 240,
+                    Farve = "Gul"
+                },
+                new Priskategori
+                {
+                    Kategori = "C",
+                    Pris = 150,
+                    Farve = "Grøn"
+                }
+                );
+        }
+    }
+    
+    private static readonly PasswordHasher<Bruger> PasswordHasher = new();
+    
     public static void Initialize(BilletDbContext context)
     {
-        if (context.Pladser.Any()) return;
+        // Tilføj bruger roller
+        TilføjRoller(context);
+        
+        // Tilføj bruger logins
+        TilføjBrugere(context);
+        
+        // Tilføj teatersale
+        TilføjTeatersale(context);
+        
+        // Tilføj priskategorier
+        TilføjPriskategorier(context);
 
+        context.SaveChanges();
+        
         // Henter eksisterende teatersale
         var storeSal = context.Teatersale.Single(t => t.Id == 1);
         var lilleSal = context.Teatersale.Single(t => t.Id == 2);

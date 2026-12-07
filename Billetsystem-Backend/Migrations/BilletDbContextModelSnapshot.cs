@@ -62,7 +62,7 @@ namespace Billetsystem_Backend.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("BestilingId")
+                    b.Property<int>("BestillingId")
                         .HasColumnType("int");
 
                     b.Property<int>("BilletTypeId")
@@ -71,15 +71,24 @@ namespace Billetsystem_Backend.Migrations
                     b.Property<int>("OpfoerelseId")
                         .HasColumnType("int");
 
+                    b.Property<int>("PladsId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Pris")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("BestilingId");
+                    b.HasIndex("BestillingId");
 
                     b.HasIndex("BilletTypeId");
 
-                    b.HasIndex("OpfoerelseId");
+                    b.HasIndex("PladsId");
 
-                    b.ToTable("Billeter");
+                    b.HasIndex("OpfoerelseId", "PladsId")
+                        .IsUnique();
+
+                    b.ToTable("Billeter", (string)null);
                 });
 
             modelBuilder.Entity("Billetsystem_Backend.Models.BilletType", b =>
@@ -145,6 +154,10 @@ namespace Billetsystem_Backend.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("BilledeUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<string>("KortBeskrivelse")
                         .IsRequired()
                         .HasColumnType("longtext");
@@ -182,8 +195,8 @@ namespace Billetsystem_Backend.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<int>("Telefon")
-                        .HasColumnType("int");
+                    b.Property<string>("Telefon")
+                        .HasColumnType("longtext");
 
                     b.HasKey("Id");
 
@@ -198,8 +211,8 @@ namespace Billetsystem_Backend.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("Dato")
-                        .HasColumnType("datetime(6)");
+                    b.Property<DateOnly>("Dato")
+                        .HasColumnType("date");
 
                     b.Property<int>("ForestillingId")
                         .HasColumnType("int");
@@ -337,9 +350,9 @@ namespace Billetsystem_Backend.Migrations
 
             modelBuilder.Entity("Billetsystem_Backend.Models.Billet", b =>
                 {
-                    b.HasOne("Billetsystem_Backend.Models.Bestilling", "Bestiling")
+                    b.HasOne("Billetsystem_Backend.Models.Bestilling", "Bestilling")
                         .WithMany()
-                        .HasForeignKey("BestilingId")
+                        .HasForeignKey("BestillingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -355,11 +368,19 @@ namespace Billetsystem_Backend.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Bestiling");
+                    b.HasOne("Billetsystem_Backend.Models.Plads", "Plads")
+                        .WithMany()
+                        .HasForeignKey("PladsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Bestilling");
 
                     b.Navigation("BilletType");
 
                     b.Navigation("Opfoerelse");
+
+                    b.Navigation("Plads");
                 });
 
             modelBuilder.Entity("Billetsystem_Backend.Models.Bruger", b =>

@@ -15,6 +15,8 @@ public class BilletDbContext : DbContext
     public DbSet<Bestilling> Bestillinger => Set<Bestilling>();
     public DbSet<Billet> Billetter => Set<Billet>();
     public DbSet<BilletType> BilletTyper => Set<BilletType>();
+    public DbSet<Bruger> Brugere => Set<Bruger>();
+    public DbSet<Rolle> Roller => Set<Rolle>();
     
     // Metode til at undgå dobbeltbooking
     protected override void OnModelCreating(ModelBuilder modelBuilder)

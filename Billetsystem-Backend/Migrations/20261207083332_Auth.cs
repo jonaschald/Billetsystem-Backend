@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Billetsystem_Backend.Migrations
 {
     /// <inheritdoc />
-    public partial class ModelsMariaDB : Migration
+    public partial class Auth : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -42,7 +42,8 @@ namespace Billetsystem_Backend.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Email = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Telefon = table.Column<int>(type: "int", nullable: false)
+                    Telefon = table.Column<string>(type: "longtext", nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
@@ -133,12 +134,14 @@ namespace Billetsystem_Backend.Migrations
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
                     Titel = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    Beskrivelse = table.Column<string>(type: "longtext", nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    TeatersalId = table.Column<int>(type: "int", nullable: false),
                     KortBeskrivelse = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
+                    Beskrivelse = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
                     SalgsType = table.Column<int>(type: "int", nullable: false),
-                    TeatersalId = table.Column<int>(type: "int", nullable: false)
+                    BilledeUrl = table.Column<string>(type: "longtext", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
@@ -191,7 +194,7 @@ namespace Billetsystem_Backend.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    Dato = table.Column<DateTime>(type: "datetime(6)", nullable: false),
+                    Dato = table.Column<DateOnly>(type: "date", nullable: false),
                     Tid = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Status = table.Column<int>(type: "int", nullable: false),
@@ -245,16 +248,18 @@ namespace Billetsystem_Backend.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    BestilingId = table.Column<int>(type: "int", nullable: false),
+                    BestillingId = table.Column<int>(type: "int", nullable: false),
                     OpfoerelseId = table.Column<int>(type: "int", nullable: false),
-                    BilletTypeId = table.Column<int>(type: "int", nullable: false)
+                    BilletTypeId = table.Column<int>(type: "int", nullable: false),
+                    PladsId = table.Column<int>(type: "int", nullable: false),
+                    Pris = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Billeter", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Billeter_Bestillinger_BestilingId",
-                        column: x => x.BestilingId,
+                        name: "FK_Billeter_Bestillinger_BestillingId",
+                        column: x => x.BestillingId,
                         principalTable: "Bestillinger",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -268,6 +273,12 @@ namespace Billetsystem_Backend.Migrations
                         name: "FK_Billeter_Opfoerelser_OpfoerelseId",
                         column: x => x.OpfoerelseId,
                         principalTable: "Opfoerelser",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Billeter_Pladser_PladsId",
+                        column: x => x.PladsId,
+                        principalTable: "Pladser",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 })
@@ -284,9 +295,9 @@ namespace Billetsystem_Backend.Migrations
                 column: "OpfoerelseId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Billeter_BestilingId",
+                name: "IX_Billeter_BestillingId",
                 table: "Billeter",
-                column: "BestilingId");
+                column: "BestillingId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Billeter_BilletTypeId",
@@ -294,9 +305,15 @@ namespace Billetsystem_Backend.Migrations
                 column: "BilletTypeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Billeter_OpfoerelseId",
+                name: "IX_Billeter_OpfoerelseId_PladsId",
                 table: "Billeter",
-                column: "OpfoerelseId");
+                columns: new[] { "OpfoerelseId", "PladsId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Billeter_PladsId",
+                table: "Billeter",
+                column: "PladsId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Brugere_RolleId",
@@ -334,25 +351,25 @@ namespace Billetsystem_Backend.Migrations
                 name: "Brugere");
 
             migrationBuilder.DropTable(
-                name: "Pladser");
-
-            migrationBuilder.DropTable(
                 name: "Bestillinger");
 
             migrationBuilder.DropTable(
                 name: "BilletTyper");
 
             migrationBuilder.DropTable(
-                name: "Roller");
+                name: "Pladser");
 
             migrationBuilder.DropTable(
-                name: "Priskategorier");
+                name: "Roller");
 
             migrationBuilder.DropTable(
                 name: "Kunder");
 
             migrationBuilder.DropTable(
                 name: "Opfoerelser");
+
+            migrationBuilder.DropTable(
+                name: "Priskategorier");
 
             migrationBuilder.DropTable(
                 name: "Forestillinger");
