@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.JavaScript;
 using Billetsystem_Backend.Models;
 using Microsoft.AspNetCore.Identity;
 
@@ -299,8 +300,12 @@ public static class SeedData
         var kategoriC = context.Priskategorier.Single(p => p.Id == 3);
 
 
+        // Kontrollere om der allerede pindes pladser i databasen
+        if (context.Pladser.Any()) return;
+        
+        // Hvis der ikke er pladser opretters de:
+        
         // STORE SAL - PARKET (320 pladser)
-
         for (int raekke = 1; raekke <= 16; raekke++)
         {
             for (int plads = 1; plads <= 20; plads++)
@@ -337,7 +342,6 @@ public static class SeedData
 
 
         // STORE SAL - BALKON (100 pladser)
-
         for (int raekke = 1; raekke <= 8; raekke++)
         {
             // Række 1-4 har 12 pladser
