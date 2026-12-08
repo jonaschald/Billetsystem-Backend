@@ -36,6 +36,12 @@ public class BilletbestillingService : IBilletbestillingService
         if (teatersal == null)
             return null;
         
+        // Henter Id på de pladser der er solgt til den opførelse der er valgt
+        var solgtePladser = await  _context.Billetter
+            .Where(b => b.OpfoerelseId == id)
+            .Select(b => b.PladsId)
+            .ToListAsync();
+        
         // Henter alle pladserne i teatersalen og deres tilhørende pris kategorier
         var pladser = await _context.Pladser
             .Where(p => p.TeatersalId == teatersal.Id)
@@ -53,7 +59,7 @@ public class BilletbestillingService : IBilletbestillingService
                     Kategori = k.Kategori,
                     Pris = k.Pris,
                     Farve = k.Farve,
-                    ErSolgt = false
+                    ErSolgt = solgtePladser.Contains(p.Id)
                 })
             .ToListAsync();
         
@@ -67,7 +73,7 @@ public class BilletbestillingService : IBilletbestillingService
             TeatersalId = teatersal.Id,
             Teatersal  = teatersal.Navn,
             Kapacitet = teatersal.Kapacitet,
-            AntalLedigePladser = pladser.Count,
+            AntalLedigePladser = pladser.Count(p => !p.ErSolgt),
             Pladser = pladser
         };
     }
