@@ -3,6 +3,7 @@
 public class BilletbestillingDto
 {
     public int OpfoerelseId { get; set; }
+    public int ForestillingId { get; set; }
     public string Titel { get; set; }
     public DateOnly Dato { get; set; }
     public string Tid  { get; set; }

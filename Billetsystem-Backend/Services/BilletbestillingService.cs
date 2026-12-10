@@ -67,6 +67,7 @@ public class BilletbestillingService : IBilletbestillingService
         return new BilletbestillingDto
         {
             OpfoerelseId = opfoerelse.Id,
+            ForestillingId = forestilling.Id,
             Titel = forestilling.Titel,
             Dato = opfoerelse.Dato,
             Tid = opfoerelse.Tid,
