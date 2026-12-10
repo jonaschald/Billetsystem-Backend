@@ -34,10 +34,17 @@ public class ForestillingerController : ControllerBase
     public async Task<ActionResult<ForestillingDetaljeDto>> GetDetaljer(int id)
     {
         var forestilling = await _forestillingService.GetDetaljerAsync(id);
-        if (forestilling == null)
-        {
+        if (forestilling == null) {
             return NotFound();
         }
         return Ok(forestilling);
+    }
+    
+    // Henter pladserne i den valgte teatersal
+    [HttpGet("teatersal/{teatersalId}/pladser")]
+    public async Task<ActionResult<List<PladsDto>>> GetPladser(int teatersalId) 
+    {
+        var pladser = await _forestillingService.GetPladserAsync(teatersalId);
+        return Ok(pladser);
     }
 }

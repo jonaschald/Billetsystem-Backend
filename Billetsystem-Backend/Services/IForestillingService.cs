@@ -6,4 +6,5 @@ public interface IForestillingService
 {
     Task<List<ForestillingDto>> GetForestillingerAsync();
     Task<ForestillingDetaljeDto?> GetDetaljerAsync(int id);
+    Task<List<PladsDto>> GetPladserAsync(int teatersalId);
 }
