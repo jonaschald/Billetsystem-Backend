@@ -100,7 +100,7 @@ public class ForestillingService : IForestillingService
         
         // Tjekke at oblikatoriske string felter er udfyldt
         if (string.IsNullOrWhiteSpace(dto.Titel) ||
-            string.IsNullOrWhiteSpace(dto.KortBeskrovelse) ||
+            string.IsNullOrWhiteSpace(dto.KortBeskrivelse) ||
             string.IsNullOrWhiteSpace(dto.Beskrivelse))
         {
             throw new ArgumentException("Alle oblikatoriske felter skal udfyldes");
@@ -117,10 +117,10 @@ public class ForestillingService : IForestillingService
         {
             Titel = dto.Titel.Trim(),
             TeatersalId = dto.TeatersalId,
-            KortBeskrivelse = dto.KortBeskrovelse.Trim(),
+            KortBeskrivelse = dto.KortBeskrivelse.Trim(),
             Beskrivelse = dto.Beskrivelse.Trim(),
             SalgsType = dto.SalgsType,
-            BilledeUrl = dto.BilledUrl
+            BilledeUrl = dto.BilledeUrl
         };
         
         // Tilføjer forestillingen til databasen
