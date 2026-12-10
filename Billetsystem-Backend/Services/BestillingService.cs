@@ -86,14 +86,22 @@ public class BestillingService : IBestillingService
             .Where(p => p.Kategori == "C")
             .Select(p => p.Pris)
             .FirstAsync();
-
-        // Opretter kunden
-        var kunde = new Kunde
+        
+        // Tjekker om kunden allerede findes i databasen 
+        var email = dto.KundeEmail.Trim().ToLower();
+        var kunde = await _context.Kunder.FirstOrDefaultAsync(k => k.Email.ToLower() == email);
+        
+        // Opretter kun en ny kunde hvis kunden ikke findes i databasen
+        if (kunde == null)
         {
-            Navn = dto.KundeNavn.Trim(),
-            Email = dto.KundeEmail.Trim(),
-            Telefon = string.IsNullOrWhiteSpace(dto.KundeTelefon) ? null : dto.KundeTelefon.Trim()
-        };
+            kunde = new Kunde
+            {
+                Navn = dto.KundeNavn.Trim(),
+                Email = email,
+                Telefon = string.IsNullOrWhiteSpace(dto.KundeTelefon) ? null : dto.KundeTelefon.Trim()
+            };
+            _context.Kunder.Add(kunde);
+        }
 
         // Opretter bestillingen
         var bestilling = new Bestilling
@@ -131,8 +139,7 @@ public class BestillingService : IBestillingService
             _context.Billetter.Add(billet);
         }
 
-        // Tilføjer kunden og bestillingen
-        _context.Kunder.Add(kunde);
+        // Tilføjer bestillingen
         _context.Bestillinger.Add(bestilling);
 
         // Gemmer kunden, bestillingen og billetterne i databasen
