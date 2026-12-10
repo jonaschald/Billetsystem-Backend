@@ -47,4 +47,20 @@ public class ForestillingerController : ControllerBase
         var pladser = await _forestillingService.GetPladserAsync(teatersalId);
         return Ok(pladser);
     }
+    
+    
+    // Modtager oplysninger om ny forestilling fra Admin siden og opretter forestillingen via. forestillingsService
+    [HttpPost]
+    public async Task<ActionResult<int>> Opretforestilling(OpretForestillingDto dto)
+    {
+        try
+        {
+            var forestillingId = await _forestillingService.OpretForestillingAsync(dto);
+            return StatusCode(201, forestillingId);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }

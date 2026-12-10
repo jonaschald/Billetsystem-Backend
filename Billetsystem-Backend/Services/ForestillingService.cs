@@ -87,4 +87,50 @@ public class ForestillingService : IForestillingService
                     ErSolgt = false
                 }).ToListAsync();
     }
+    
+    // Opretter en ny forestilling i databasen
+    public async Task<int> OpretForestillingAsync(OpretForestillingDto dto)
+    {
+        // Kontroller at den valgte teatersal findes
+        var teatersalFindes = await _context.Teatersale.AnyAsync(t => t.Id == dto.TeatersalId);
+        if (!teatersalFindes)
+        {
+            throw new ArgumentException("Den valgte teatersal findes ikke");
+        }
+        
+        // Tjekke at oblikatoriske string felter er udfyldt
+        if (string.IsNullOrWhiteSpace(dto.Titel) ||
+            string.IsNullOrWhiteSpace(dto.KortBeskrovelse) ||
+            string.IsNullOrWhiteSpace(dto.Beskrivelse))
+        {
+            throw new ArgumentException("Alle oblikatoriske felter skal udfyldes");
+        }
+        
+        // Tjekker at at salgstype er valgt
+        if (!Enum.IsDefined(dto.SalgsType))
+        {
+            throw new ArgumentException("Vælg salgstype");
+        }
+        
+        // Opretter forestillinged ud fra oplysnigerne i Dto
+        var forestilling = new Forestilling
+        {
+            Titel = dto.Titel.Trim(),
+            TeatersalId = dto.TeatersalId,
+            KortBeskrivelse = dto.KortBeskrovelse.Trim(),
+            Beskrivelse = dto.Beskrivelse.Trim(),
+            SalgsType = dto.SalgsType,
+            BilledeUrl = dto.BilledUrl
+        };
+        
+        // Tilføjer forestillingen til databasen
+        _context.Forestillinger.Add(forestilling);
+        
+        // Gemmer ændringerne i databasen
+        await _context.SaveChangesAsync();
+        
+        //Retunere Id på ny oprettet forstilling
+        return forestilling.Id;
+
+    }
 }
