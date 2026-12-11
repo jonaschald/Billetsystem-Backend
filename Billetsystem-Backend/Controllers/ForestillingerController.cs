@@ -29,6 +29,14 @@ public class ForestillingerController : ControllerBase
         return Ok(forestillinger);
     }
     
+    // Henter alle forestillinger til billetkontrollørens oversigt
+    [HttpGet("alle")]
+    public async Task<ActionResult<List<ForestillingDto>>> GetAlleForestillinger()
+    {
+        var forestillinger = await _forestillingService.GetAlleForestillingerAsync();
+        return Ok(forestillinger);
+    }
+    
     // Metode der henter detaljer og tilhørende opførsler for den valgte forestilling
     [HttpGet("{id}")]
     public async Task<ActionResult<ForestillingDetaljeDto>> GetDetaljer(int id)

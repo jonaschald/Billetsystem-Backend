@@ -28,6 +28,20 @@ public class ForestillingService : IForestillingService
             })
             .ToListAsync();
     }
+    
+    // Henter både offentlige og inviterede forestillinger til billetkontrolløren
+    public async Task<List<ForestillingDto>> GetAlleForestillingerAsync()
+    {
+        return await _context.Forestillinger
+            .Select(f => new ForestillingDto
+            {
+                Id = f.Id,
+                Titel = f.Titel,
+                KortBeskrivelse = f.KortBeskrivelse,
+                BilledeUrl = f.BilledeUrl
+            })
+            .ToListAsync();
+    }
 
     // Henter detalje om den valgte offentlige forestilling
     public async Task<ForestillingDetaljeDto?> GetDetaljerAsync(int id)
