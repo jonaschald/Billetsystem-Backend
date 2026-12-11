@@ -57,6 +57,7 @@ builder.Services.AddScoped<IForestillingService, ForestillingService>();
 builder.Services.AddScoped<IBilletbestillingService, BilletbestillingService>();
 builder.Services.AddScoped<IOpsummeringService, OpsummeringService>();
 builder.Services.AddScoped<IBestillingService, BestillingService>();
+builder.Services.AddScoped<IOpfoerelseService, OpfoerelseService>();
 
 // Lav appen
 var app = builder.Build();
