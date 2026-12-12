@@ -48,22 +48,19 @@ public class BilletbestillingService : IBilletbestillingService
         // Henter alle pladser i teatersalen og deres tilhørende priskategorier
         var pladser = await _context.Pladser
             .Where(p => p.TeatersalId == teatersal.Id)
-            .Join(_context.Priskategorier,
-                p => p.PriskategoriId,
-                k => k.Id,
-                (p, k) => new PladsDto
-                {
-                    Id = p.Id,
-                    Raekke = p.Raekke,
-                    PladsNummer = p.PladsNummer,
-                    Omraade = p.Omraade,
-                    BegraensetUdsigt = p.BegraensetUdsigt,
-                    PriskategoriId = k.Id,
-                    Kategori = k.Kategori,
-                    Pris = k.Pris,
-                    Farve = k.Farve,
-                    ErSolgt = solgtePladser.Contains(p.Id)
-                })
+            .Select(p => new PladsDto
+            {
+                Id = p.Id,
+                Raekke = p.Raekke,
+                PladsNummer = p.PladsNummer,
+                Omraade = p.Omraade,
+                BegraensetUdsigt = p.BegraensetUdsigt,
+                PriskategoriId = p.PriskategoriId,
+                Kategori = p.Priskategori.Kategori,
+                Pris = p.Priskategori.Pris,
+                Farve = p.Priskategori.Farve,
+                ErSolgt = solgtePladser.Contains(p.Id)
+            })
             .ToListAsync();
 
         // Samler oplysningerne i DTO'en
