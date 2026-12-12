@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Billetsystem_Backend.DTOs;
 
+// DTO til at definere, hvilke oplysninger der overføres fra
+// opsummeringssiden (kundeside 4) til backenden ved oprettelse af en bestilling
 public class OpretBestillingDto
 {
     [Required]

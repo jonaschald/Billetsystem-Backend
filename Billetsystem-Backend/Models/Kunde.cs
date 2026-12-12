@@ -1,5 +1,7 @@
 ﻿namespace Billetsystem_Backend.Models;
 
+// Model til at definere, hvordan en kunde gemmes i databasen
+// Beskriver en kunde og kundens kontaktoplysninger
 public class Kunde
 {
     public int Id { get; set; }

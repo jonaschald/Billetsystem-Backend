@@ -1,3 +1,4 @@
+
 using Billetsystem_Backend.Data;
 using Billetsystem_Backend.DTOs;
 using Billetsystem_Backend.Models;
@@ -5,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Billetsystem_Backend.Services;
 
+// Service til at håndtere validering og oprettelse af kundens bestilling
+// og tilhørende billetter på opsummeringssiden (kundeside 4)
 public class BestillingService : IBestillingService
 {
     private readonly BilletDbContext _context;
@@ -14,6 +17,7 @@ public class BestillingService : IBestillingService
         _context = context;
     }
 
+    // Opretter en bestilling ud fra oplysningerne fra opsummeringssiden
     public async Task<Bestilling> OpretBestillingAsync(OpretBestillingDto dto)
     {
         // Kontrollerer kundens oplysninger
@@ -41,7 +45,7 @@ public class BestillingService : IBestillingService
             throw new ArgumentException("Opførelsen findes ikke.");
         }
 
-        // Kontrollerer om opførelsen er åben for billetsalg
+        // Kontrollerer, om opførelsen er åben for billetsalg
         if (opfoerelse.Status != OpfoerelseStatus.Åben)
         {
             throw new InvalidOperationException("Opførelsen er ikke åben for billetsalg.");
@@ -58,13 +62,13 @@ public class BestillingService : IBestillingService
             throw new ArgumentException("En eller flere pladser findes ikke.");
         }
 
-        // Kontrollerer om pladserne tilhører den rigtige teatersal
+        // Kontrollerer, om pladserne tilhører den rigtige teatersal
         if (pladser.Any(p => p.TeatersalId != opfoerelse.Forestilling.TeatersalId))
         {
             throw new ArgumentException("Pladserne tilhører ikke den valgte teatersal.");
         }
 
-        // Kontrollerer om pladserne allerede er solgt
+        // Kontrollerer, om pladserne allerede er solgt til den valgte opførelse
         var erSolgt = await _context.Billetter
             .AnyAsync(b => b.OpfoerelseId == dto.OpfoerelseId &&
                            dto.PladsIds.Contains(b.PladsId));
@@ -74,24 +78,24 @@ public class BestillingService : IBestillingService
             throw new InvalidOperationException("En eller flere pladser er allerede solgt.");
         }
 
-        // Henter billettyperne
+        // Henter billettyperne for voksen og barn
         var voksenType = await _context.BilletTyper
             .FirstAsync(b => b.Type == "Voksen");
 
         var boerneType = await _context.BilletTyper
             .FirstAsync(b => b.Type == "Barn");
 
-        // Henter prisen for en børnebillet
+        // Henter prisen for en børnebillet fra priskategori C
         var boernePris = await _context.Priskategorier
             .Where(p => p.Kategori == "C")
             .Select(p => p.Pris)
             .FirstAsync();
-        
-        // Tjekker om kunden allerede findes i databasen 
+
+        // Kontrollerer, om kunden allerede findes i databasen
         var email = dto.KundeEmail.Trim().ToLower();
         var kunde = await _context.Kunder.FirstOrDefaultAsync(k => k.Email.ToLower() == email);
-        
-        // Opretter kun en ny kunde hvis kunden ikke findes i databasen
+
+        // Opretter kun en ny kunde, hvis kunden ikke findes i databasen
         if (kunde == null)
         {
             kunde = new Kunde
@@ -100,10 +104,11 @@ public class BestillingService : IBestillingService
                 Email = email,
                 Telefon = string.IsNullOrWhiteSpace(dto.KundeTelefon) ? null : dto.KundeTelefon.Trim()
             };
+
             _context.Kunder.Add(kunde);
         }
 
-        // Opretter bestillingen
+        // Opretter bestillingen med tilhørende kunde og opførelse
         var bestilling = new Bestilling
         {
             Kunde = kunde,
@@ -116,12 +121,16 @@ public class BestillingService : IBestillingService
         // Opretter en billet for hver valgt plads
         for (int i = 0; i < dto.PladsIds.Count; i++)
         {
+            // Finder den valgte plads
             var plads = pladser.First(p => p.Id == dto.PladsIds[i]);
 
+            // Afgør, om billetten er en voksenbillet eller en børnebillet
             bool erVoksen = i < dto.VoksenBilletter;
 
+            // Beregner billetprisen ud fra billettype og priskategori
             int pris = erVoksen ? plads.Priskategori!.Pris : boernePris;
 
+            // Opretter billetten
             var billet = new Billet
             {
                 Bestilling = bestilling,
@@ -136,16 +145,17 @@ public class BestillingService : IBestillingService
             // Tilføjer billetprisen til bestillingens totalpris
             bestilling.TotalPris += pris;
 
+            // Tilføjer billetten til DbContext
             _context.Billetter.Add(billet);
         }
 
-        // Tilføjer bestillingen
+        // Tilføjer bestillingen til DbContext
         _context.Bestillinger.Add(bestilling);
 
         // Gemmer kunden, bestillingen og billetterne i databasen
         await _context.SaveChangesAsync();
 
-        // Returnerer bestillingsoplysningerne til frontenden
+        // Returnerer bestillingen til controlleren
         return bestilling;
     }
 }

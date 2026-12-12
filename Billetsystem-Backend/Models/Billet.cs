@@ -2,8 +2,9 @@
 
 namespace Billetsystem_Backend.Models;
 
-// Undgår dobbelt bookinger
-// Kombinationen af OpførelsesId og PladsId skal være unik
+// Model til at definere, hvordan en billet gemmes i databasen
+// Beskriver en billet med tilhørende bestilling, opførelse, billettype og plads
+// Kombinationen af OpfoerelseId og PladsId skal være unik for at undgå dobbeltbooking
 [Index(nameof(OpfoerelseId), nameof(PladsId), IsUnique = true)]
 public class Billet
 {

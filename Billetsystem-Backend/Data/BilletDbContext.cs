@@ -3,9 +3,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Billetsystem_Backend.Data;
 
+// DbContext til at håndtere forbindelsen mellem vores models
+// og databasen ved hjælp af Entity Framework Core
 public class BilletDbContext : DbContext
 {
+    // Modtager databasekonfigurationen
     public BilletDbContext(DbContextOptions<BilletDbContext> options) : base(options) {}
+    
+    // Definerer de models, der er tilknyttet tabellerne i databasen
     public DbSet<Forestilling> Forestillinger => Set<Forestilling>();
     public DbSet<Teatersal> Teatersale => Set<Teatersal>();
     public DbSet<Opfoerelse> Opfoerelser => Set<Opfoerelse>();
@@ -18,16 +23,15 @@ public class BilletDbContext : DbContext
     public DbSet<Bruger> Brugere => Set<Bruger>();
     public DbSet<Rolle> Roller => Set<Rolle>();
     
-    // Metode til at undgå dobbeltbooking
+    // Metode til yderligere konfiguration af databasens struktur (sikring mod dobbeltbookinger)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         // Angiver tabelnavnet i databasen
         modelBuilder.Entity<Billet>().ToTable("Billetter");
-
-        // Sikrer, at en plads ikke kan sælges flere gange
-        // til den samme opførelse
+        
+        // Kombinationen af OpfoerelseId og PladsId skal være unik for at undgå dobbeltbooking
         modelBuilder.Entity<Billet>()
             .HasIndex(b => new { b.OpfoerelseId, b.PladsId })
             .IsUnique();

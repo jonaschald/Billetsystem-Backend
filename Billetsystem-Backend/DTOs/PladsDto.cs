@@ -1,5 +1,7 @@
 ﻿namespace Billetsystem_Backend.DTOs;
 
+// DTO til at definere, hvilke oplysninger om pladser der overføres fra backenden
+// til pladskortet på billetbestillingssiden (kundeside 3) og Opret forestilling (administratorside 1)
 public class PladsDto
 {
     public int Id { get; set; }

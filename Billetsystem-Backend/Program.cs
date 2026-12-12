@@ -6,15 +6,18 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
+// Opretter og konfigurerer webapplikationen
 var builder = WebApplication.CreateBuilder(args);
-var connectionString = builder.Configuration.GetConnectionString("BilletDb")
-    ?? throw new InvalidOperationException("Connection string 'BilletDb' mangler i appsettings.json'");
 
-// Tilføj vores MariaDb
+// Henter forbindelsesoplysningerne til databasen fra appsettings.json
+var connectionString = builder.Configuration.GetConnectionString("BilletDb")
+    ?? throw new InvalidOperationException("Connection string 'BilletDb' mangler i appsettings.json");
+
+// Konfigurerer forbindelsen til MariaDB-databasen
 builder.Services.AddDbContext<BilletDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
-// Tilføj autentificering og controllers til backend
+// Konfigurerer autentifikation med JWT-token
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -27,18 +30,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
         };
     });
 
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<ITokenService, TokenService>();
-
+// Tilføjer understøttelse af adgangskontrol
 builder.Services.AddAuthorization();
+
+// Registrerer applikationens controllers
 builder.Services.AddControllers();
+
+// Tilføjer OpenAPI til dokumentation af API'et
 builder.Services.AddOpenApi();
 
-// Tilføj CORS
+// Konfigurerer CORS, så frontenden kan kommunikere med backenden
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("BackendPolicy", policy =>
@@ -49,61 +55,56 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Tilføj backend sundhed check
+// Tilføjer health check til kontrol af backendens tilstand
 builder.Services.AddHealthChecks();
 
-// Registrer Services
+// Registrerer services og deres tilhørende interfaces
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IForestillingService, ForestillingService>();
 builder.Services.AddScoped<IBilletbestillingService, BilletbestillingService>();
 builder.Services.AddScoped<IOpsummeringService, OpsummeringService>();
 builder.Services.AddScoped<IBestillingService, BestillingService>();
 builder.Services.AddScoped<IOpfoerelseService, OpfoerelseService>();
 
-// Lav appen
+// Bygger webapplikationen ud fra konfigurationen
 var app = builder.Build();
 
+// Opretter et scope til initialisering af databasen
 using (var scope = app.Services.CreateScope())
 {
+    // Henter applikationens DbContext
     var db = scope.ServiceProvider.GetRequiredService<BilletDbContext>();
-    
+
+    // Anvender eventuelle migrationer på databasen
     db.Database.Migrate();
-    Console.WriteLine($"Database: {db.Database.GetDbConnection().Database}");
 
-    Console.WriteLine("Alle migrationer:");
-    foreach(var migration in db.Database.GetMigrations())
-        Console.WriteLine(migration);
-    Console.WriteLine("Anvendte migrations:");
-    foreach(var migration in db.Database.GetAppliedMigrations())
-        Console.WriteLine(migration);
-    Console.WriteLine("Tabeller:");
-    var tables1 = db.Model.GetEntityTypes();
-    foreach(var table in tables1)
-        Console.WriteLine(table.GetTableName());
-    
-    var tables = db.Database.GetAppliedMigrations();
-    Console.WriteLine("Applied migrations:");
-
-    foreach (var migration in tables)
-        Console.WriteLine(migration);
+    // Initialiserer databasen med startdata
     SeedData.Initialize(db);
 }
 
+// Aktiverer den konfigurerede CORS-politik
 app.UseCors("BackendPolicy");
 
-// Configure the HTTP request pipeline.
+// Gør OpenAPI og Scalar tilgængelige i udviklingsmiljøet
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
 
+// Omdirigerer HTTP-forespørgsler til HTTPS, når HTTPS er konfigureret
 app.UseHttpsRedirection();
 
-// Tilføj autentificering
+// Aktiverer autentifikation og autorisation
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Tilknytter API-ruterne til de tilhørende controllers
 app.MapControllers();
+
+// Tilknytter health check til endpointet /health
 app.MapHealthChecks("/health");
 
+// Starter webapplikationen
 app.Run();

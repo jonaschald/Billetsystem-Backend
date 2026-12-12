@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Billetsystem_Backend.Controllers;
 
+// Controller til at håndtere HTTP-forespørgsler om oprettelse
+// af bestillinger på opsummeringssiden (kundeside 4)
 [ApiController]
 [Route("api/[controller]")]
 public class BestillingerController : ControllerBase
@@ -17,14 +19,14 @@ public class BestillingerController : ControllerBase
         _bestillingService = bestillingService;
     }
 
-    // Opretter en ny bestilling
+    // Håndterer Post-forespørgsel om oprettelse af en ny bestilling
     [HttpPost]
     public async Task<ActionResult<BestillingDto>> OpretBestilling(OpretBestillingDto dto)
     {
         try
         {
             var bestilling = await _bestillingService.OpretBestillingAsync(dto);
-            return StatusCode(201, ToBestillingDTO(bestilling));
+            return StatusCode(201, TilBestillingDto(bestilling));
         }
         catch (ArgumentException ex)
         {
@@ -36,15 +38,15 @@ public class BestillingerController : ControllerBase
         }
         catch (DbUpdateException ex)
         {
-            //return Conflict("Bestillingen kunne ikke gemmes.");
             Console.WriteLine(ex.ToString());
 
             return Conflict(ex.InnerException?.Message ?? ex.Message);
         }
     }
 
-    // Omdanner Bestilling til BestillingDTO
-    private static BestillingDto ToBestillingDTO(Bestilling bestilling)
+    // Omdanner bestillingen fra en model til en DTO,
+    // så de relevante oplysninger kan returneres til frontenden
+    private static BestillingDto TilBestillingDto(Bestilling bestilling)
     {
         return new BestillingDto()
         {

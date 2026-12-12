@@ -1,5 +1,7 @@
 namespace Billetsystem_Backend.Models;
 
+// Model til at definere, hvordan en priskategori gemmes i databasen
+// Beskriver en priskategori med tilhørende pris og farve
 public class Priskategori
 {
     public int Id { get; set; }

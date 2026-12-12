@@ -5,17 +5,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Billetsystem_Backend.Services;
 
+// Service til at håndtere hentning og oprettelse af forestillinger
 public class ForestillingService : IForestillingService
 {
-    private BilletDbContext _context;
+    private readonly BilletDbContext _context;
 
     public ForestillingService(BilletDbContext context)
     {
         _context = context;
     }
-    
-    // Henter en liste med offentlige forestillinger fra databasen til kunde forsiden
-    public async Task<List<ForestillingDto>> GetForestillingerAsync()
+
+    // Henter offentlige forestillinger til forestillingsoversigten (kundeside 1)
+    public async Task<List<ForestillingDto>> HentForestillingerAsync()
     {
         return await _context.Forestillinger
             .Where(f => f.SalgsType == SalgsType.Offentligt)
@@ -28,9 +29,9 @@ public class ForestillingService : IForestillingService
             })
             .ToListAsync();
     }
-    
-    // Henter både offentlige og inviterede forestillinger til billetkontrolløren
-    public async Task<List<ForestillingDto>> GetAlleForestillingerAsync()
+
+    // Henter både offentlige og inviterede forestillinger til billetkontrollørsiden
+    public async Task<List<ForestillingDto>> HentAlleForestillingerAsync()
     {
         return await _context.Forestillinger
             .Select(f => new ForestillingDto
@@ -43,8 +44,8 @@ public class ForestillingService : IForestillingService
             .ToListAsync();
     }
 
-    // Henter detalje om den valgte offentlige forestilling
-    public async Task<ForestillingDetaljeDto?> GetDetaljerAsync(int id)
+    // Henter detaljer om den valgte offentlige forestilling (kundeside 2)
+    public async Task<ForestillingDetaljeDto?> HentDetaljerAsync(int id)
     {
         var forestilling = await _context.Forestillinger
             .AsNoTracking()
@@ -62,8 +63,8 @@ public class ForestillingService : IForestillingService
         {
             return null;
         }
- 
-        // Henter en liste med forestillingens opførsler
+
+        // Henter forestillingens tilhørende opførelser
         forestilling.Opfoerelser = await _context.Opfoerelser
             .AsNoTracking()
             .Where(o => o.ForestillingId == id)
@@ -76,19 +77,21 @@ public class ForestillingService : IForestillingService
                 Tid = o.Tid
             })
             .ToListAsync();
-            
+
         return forestilling;
     }
-    
-    // Henter alle pladser i den valgte teatersal
-    public async Task<List<PladsDto>> GetPladserAsync(int teatersalId)
+
+    // Henter alle pladser i den valgte teatersal til pladskortet
+    // på Opret forestilling (administratorside 1)
+    public async Task<List<PladsDto>> HentPladserAsync(int teatersalId)
     {
         return await _context.Pladser
             .Where(p => p.TeatersalId == teatersalId)
             .Join(_context.Priskategorier,
                 p => p.PriskategoriId,
                 k => k.Id,
-                (p, k) => new PladsDto {
+                (p, k) => new PladsDto
+                {
                     Id = p.Id,
                     Raekke = p.Raekke,
                     PladsNummer = p.PladsNummer,
@@ -99,34 +102,37 @@ public class ForestillingService : IForestillingService
                     Pris = k.Pris,
                     Farve = k.Farve,
                     ErSolgt = false
-                }).ToListAsync();
+                })
+            .ToListAsync();
     }
-    
-    // Opretter en ny forestilling i databasen
+
+    // Opretter en ny forestilling fra Opret forestilling (administratorside 1)
     public async Task<int> OpretForestillingAsync(OpretForestillingDto dto)
     {
-        // Kontroller at den valgte teatersal findes
-        var teatersalFindes = await _context.Teatersale.AnyAsync(t => t.Id == dto.TeatersalId);
+        // Kontrollerer, om den valgte teatersal findes
+        var teatersalFindes = await _context.Teatersale
+            .AnyAsync(t => t.Id == dto.TeatersalId);
+
         if (!teatersalFindes)
         {
             throw new ArgumentException("Den valgte teatersal findes ikke");
         }
-        
-        // Tjekke at oblikatoriske string felter er udfyldt
+
+        // Kontrollerer, om de obligatoriske tekstfelter er udfyldt
         if (string.IsNullOrWhiteSpace(dto.Titel) ||
             string.IsNullOrWhiteSpace(dto.KortBeskrivelse) ||
             string.IsNullOrWhiteSpace(dto.Beskrivelse))
         {
-            throw new ArgumentException("Alle oblikatoriske felter skal udfyldes");
+            throw new ArgumentException("Alle obligatoriske felter skal udfyldes");
         }
-        
-        // Tjekker at at salgstype er valgt
+
+        // Kontrollerer, om salgstypen er gyldig
         if (!Enum.IsDefined(dto.SalgsType))
         {
             throw new ArgumentException("Vælg salgstype");
         }
-        
-        // Opretter forestillinged ud fra oplysnigerne i Dto
+
+        // Opretter forestillingen ud fra oplysningerne i DTO'en
         var forestilling = new Forestilling
         {
             Titel = dto.Titel.Trim(),
@@ -136,15 +142,14 @@ public class ForestillingService : IForestillingService
             SalgsType = dto.SalgsType,
             BilledeUrl = dto.BilledeUrl
         };
-        
+
         // Tilføjer forestillingen til databasen
         _context.Forestillinger.Add(forestilling);
-        
+
         // Gemmer ændringerne i databasen
         await _context.SaveChangesAsync();
-        
-        //Retunere Id på ny oprettet forstilling
-        return forestilling.Id;
 
+        // Returnerer id på den nyoprettede forestilling
+        return forestilling.Id;
     }
 }

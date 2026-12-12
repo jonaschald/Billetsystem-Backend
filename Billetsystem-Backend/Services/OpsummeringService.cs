@@ -4,17 +4,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Billetsystem_Backend.Services;
 
+// Service til at håndtere hentning af oplysninger til
+// opsummeringssiden (kundeside 4) og ordrebekræftelsessiden (kundeside 5)
 public class OpsummeringService : IOpsummeringService
 {
-    private BilletDbContext _context;
+    private readonly BilletDbContext _context;
 
     public OpsummeringService(BilletDbContext context)
     {
         _context = context;
     }
 
-    // Metode der henter oplysninger om den valgte opførelse
-    public async Task<OpsummeringDto?> GetOpsummeringAsync(int id)
+    // Henter oplysninger om den valgte opførelse
+    public async Task<OpsummeringDto?> HentOpsummeringAsync(int id)
     {
         // Henter den valgte opførelse
         var opfoerelse = await _context.Opfoerelser
@@ -37,7 +39,7 @@ public class OpsummeringService : IOpsummeringService
         if (teatersal == null)
             return null;
 
-        // Samler oplysningerne i vores DTO
+        // Samler oplysningerne i DTO'en
         return new OpsummeringDto
         {
             OpfoerelseId = opfoerelse.Id,

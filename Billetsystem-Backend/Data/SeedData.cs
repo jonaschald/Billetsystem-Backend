@@ -1,11 +1,12 @@
-using System.Runtime.InteropServices.JavaScript;
 using Billetsystem_Backend.Models;
 using Microsoft.AspNetCore.Identity;
 
 namespace Billetsystem_Backend.Data;
 
+// SeedData til at definere og tilføje startdata til databasen
 public static class SeedData
 {
+    // Tilføjer brugerroller, hvis der ikke allerede findes roller i databasen
     private static void TilføjRoller(BilletDbContext context)
     {
         if (!context.Roller.Any())
@@ -25,6 +26,11 @@ public static class SeedData
         }
     }
     
+    // Anvendes til at hashe brugernes kodeord, inden de gemmes i databasen
+    private static readonly PasswordHasher<Bruger> PasswordHasher = new();
+    
+    // Tilføjer brugere med tilhørende roller og login oplysninger,
+    // hvis der ikke allerede findes brugere i databasen
     private static void TilføjBrugere(BilletDbContext context)
     {
         if (!context.Brugere.Any())
@@ -46,11 +52,11 @@ public static class SeedData
                 Rolle = kontrolloerRolle
             };
 
-            var adminPassword = PasswordHasher.HashPassword(admin, "admin123");
-            var kontrolloerPassword = PasswordHasher.HashPassword(kontrolloer, "kontrol123");
+            var adminKodeordHash = PasswordHasher.HashPassword(admin, "admin123");
+            var kontrolloerKodeordHash = PasswordHasher.HashPassword(kontrolloer, "kontrol123");
             
-            admin.PasswordHash = adminPassword;
-            kontrolloer.PasswordHash = kontrolloerPassword;
+            admin.PasswordHash = adminKodeordHash;
+            kontrolloer.PasswordHash = kontrolloerKodeordHash;
             
             context.Brugere.AddRange(
                 admin,
@@ -59,6 +65,7 @@ public static class SeedData
         }
     }
 
+    // Tilføjer teatersale, hvis der ikke allerede findes teatersale i databasen
     private static void TilføjTeatersale(BilletDbContext context)
     {
         if (!context.Teatersale.Any())
@@ -80,6 +87,8 @@ public static class SeedData
         context.SaveChanges();
     }
 
+    // Tilføjer priskategorier med tilhørende priser og farver,
+    // hvis der ikke allerede findes priskategorier i databasen
     private static void TilføjPriskategorier(BilletDbContext context)
     {
         if (!context.Priskategorier.Any())
@@ -107,6 +116,8 @@ public static class SeedData
         }
     }
 
+    // Tilføjer billettyper for voksne og børn,
+    // hvis der ikke allerede findes billettyper i databasen
     private static void TilføjBilletTyper(BilletDbContext context)
     {
         if (!context.BilletTyper.Any())
@@ -125,7 +136,8 @@ public static class SeedData
             );
         }
     }
-
+    
+    // Tilføjer forestillinger, hvis der ikke allerede findes forestillinger i databasen
     private static void TilføjForestillinger(BilletDbContext context)
     {
         if (context.Forestillinger.Any()) return;
@@ -194,6 +206,8 @@ public static class SeedData
         context.SaveChanges();
     }
 
+    // Tilføjer opførelser med tilhørende forestillinger,
+    // hvis der ikke allerede findes opførelser i databasen
     private static void TilføjOpfoerelser(BilletDbContext context)
     {
         if (context.Opfoerelser.Any()) return;
@@ -263,14 +277,13 @@ public static class SeedData
         );
     }
     
-    private static readonly PasswordHasher<Bruger> PasswordHasher = new();
-    
+    // Metode til at initialisere databasen med startdata
     public static void Initialize(BilletDbContext context)
     {
-        // Tilføj bruger roller
+        // Tilføj brugerroller
         TilføjRoller(context);
         
-        // Tilføj bruger logins
+        // Tilføj brugere
         TilføjBrugere(context);
         
         // Tilføj teatersale
@@ -287,7 +300,8 @@ public static class SeedData
         
         // Tilføj opførelser
         TilføjOpfoerelser(context);
-
+        
+        // Gemmer ændringerne i databasen
         context.SaveChanges();
         
         // Henter eksisterende teatersale
@@ -298,13 +312,11 @@ public static class SeedData
         var kategoriA = context.Priskategorier.Single(p => p.Id == 1);
         var kategoriB = context.Priskategorier.Single(p => p.Id == 2);
         var kategoriC = context.Priskategorier.Single(p => p.Id == 3);
-
-
-        // Kontrollere om der allerede pindes pladser i databasen
+        
+        // Kontrollere om der allerede findes pladser i databasen
         if (context.Pladser.Any()) return;
         
         // Hvis der ikke er pladser opretters de:
-        
         // STORE SAL - PARKET (320 pladser)
         for (int raekke = 1; raekke <= 16; raekke++)
         {
@@ -374,10 +386,8 @@ public static class SeedData
                 });
             }
         }
-
-
+        
         // LILLE SAL - PARKET (140 pladser)
-
         for (int raekke = 1; raekke <= 10; raekke++)
         {
             for (int plads = 1; plads <= 14; plads++)

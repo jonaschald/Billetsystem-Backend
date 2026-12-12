@@ -1,5 +1,7 @@
 namespace Billetsystem_Backend.DTOs;
 
+// DTO til at definere, hvilke oplysninger om en gennemført bestilling
+// der overføres fra backenden til opsummeringssiden (kundeside 4)
 public class BestillingDto
 {
     public int Id { get; set; }

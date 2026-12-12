@@ -4,18 +4,21 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Billetsystem_Backend.Controllers;
 
+// Controller til at håndtere HTTP-forespørgsler om hentning
+// og oprettelse af opførelser på Opret opførelser (administratorside 2)
 [ApiController]
 [Route("api/[controller]")]
 public class OpfoerelserController : ControllerBase
 {
-    private IOpfoerelseService _opfoerelseService;
+    private readonly IOpfoerelseService _opfoerelseService;
 
     public OpfoerelserController(IOpfoerelseService opfoerelseService)
     {
         _opfoerelseService = opfoerelseService;
     }
 
-    // Henter alle forestillinger til administratoren til admin dropdown-menu på opret forestilling siden
+    // Håndterer Get-forespørgsel om alle forestillinger
+    // til dropdown-meny på Opret opførelser
     [HttpGet("forestillinger")]
     public async Task<ActionResult<List<ForestillingDto>>> HentForestillinger()
     {
@@ -23,7 +26,8 @@ public class OpfoerelserController : ControllerBase
         return Ok(forestillinger);
     }
 
-    // Henter alle opførelser fra databasen til admin tabel på opret forestilling siden
+    // Håndterer Get-forespørgsel om alle opførelser
+    // til opførelsesoversigten på Opret opførelser
     [HttpGet]
     public async Task<ActionResult<List<OpfoerelseOversigtDto>>> HentOpfoerelser()
     {
@@ -31,7 +35,7 @@ public class OpfoerelserController : ControllerBase
         return Ok(opfoerelser);
     }
 
-    // Modtager oplysninger om en ny opførelse fra adminsiden
+    // Håndterer Post-forespørgsel om oprettelse af en ny opførelse
     [HttpPost]
     public async Task<ActionResult<int>> OpretOpfoerelse(OpretOpfoerelseDto dto)
     {

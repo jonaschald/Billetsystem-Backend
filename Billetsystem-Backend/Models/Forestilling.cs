@@ -1,5 +1,7 @@
 namespace Billetsystem_Backend.Models;
 
+// Model til at definere, hvordan en forestilling gemmes i databasen
+// Beskriver en forestilling med tilhørende teatersal, beskrivelser og billede
 public class Forestilling
 {
     public int Id { get; set; }
@@ -12,6 +14,7 @@ public class Forestilling
     public string BilledeUrl { get; set; } = string.Empty;
 }
 
+// Definerer de mulige tilstande for en forestilling
 public enum SalgsType
 {
     Offentligt, 

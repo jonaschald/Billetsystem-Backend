@@ -5,16 +5,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Billetsystem_Backend.Services;
 
+// Service til at håndtere hentning og oprettelse af opførelser
+// på Opret opførelser (administratorside 2)
 public class OpfoerelseService : IOpfoerelseService
 {
-    private BilletDbContext _context;
+    private readonly BilletDbContext _context;
 
     public OpfoerelseService(BilletDbContext context)
     {
         _context = context;
     }
 
-    // Henter alle forestillinger til admin dropdown-menu på opret forestilling siden
+    // Henter alle forestillinger til dropdown-menuen på Opret opførelser
     public async Task<List<ForestillingDto>> HentAlleForestillingerAsync()
     {
         return await _context.Forestillinger
@@ -29,7 +31,8 @@ public class OpfoerelseService : IOpfoerelseService
             .ToListAsync();
     }
 
-    // Henter alle opførelser og deres tilhørende forestilling til admin tabel på opret forestilling siden
+    // Henter alle opførelser og deres tilhørende forestillinger
+    // til opførelsesoversigten på Opret opførelser
     public async Task<List<OpfoerelseOversigtDto>> HentOpfoerelserAsync()
     {
         var opfoerelser = await _context.Opfoerelser
@@ -49,10 +52,10 @@ public class OpfoerelseService : IOpfoerelseService
         }).ToList();
     }
 
-    // Opretter en ny opførelse i databasen fra Admin opret forestilling siden
+    // Opretter en ny opførelse fra Opret opførelser
     public async Task<int> OpretOpfoerelseAsync(OpretOpfoerelseDto dto)
     {
-        // Kontrollerer at den valgte forestilling findes
+        // Kontrollerer, om den valgte forestilling findes
         var forestillingFindes = await _context.Forestillinger
             .AnyAsync(f => f.Id == dto.ForestillingId);
 
@@ -61,25 +64,25 @@ public class OpfoerelseService : IOpfoerelseService
             throw new ArgumentException("Den valgte forestilling findes ikke.");
         }
 
-        // Kontrollerer at dato og tidspunkt er udfyldt
+        // Kontrollerer, om dato og tidspunkt er udfyldt
         if (dto.Dato == default || string.IsNullOrWhiteSpace(dto.Tid))
         {
             throw new ArgumentException("Dato og tidspunkt skal udfyldes.");
         }
 
-        // Kontrollerer at tidspunktet er gyldigt
+        // Kontrollerer, om tidspunktet er gyldigt
         if (!TimeOnly.TryParse(dto.Tid, out var tidspunkt))
         {
             throw new ArgumentException("Tidspunktet er ugyldigt.");
         }
 
-        // Kontrollerer at status er gyldig
+        // Kontrollerer, om status er gyldig
         if (!Enum.IsDefined(dto.Status))
         {
             throw new ArgumentException("Vælg en gyldig status.");
         }
 
-        // Opretter opførelsen ud fra oplysningerne i DTO
+        // Opretter opførelsen ud fra oplysningerne i DTO'en
         var opfoerelse = new Opfoerelse
         {
             ForestillingId = dto.ForestillingId,
@@ -94,7 +97,7 @@ public class OpfoerelseService : IOpfoerelseService
         // Gemmer ændringerne i databasen
         await _context.SaveChangesAsync();
 
-        // Returnerer id på den nye opførelse
+        // Returnerer id på den nyoprettede opførelse
         return opfoerelse.Id;
     }
 }

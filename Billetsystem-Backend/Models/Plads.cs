@@ -1,5 +1,7 @@
 namespace Billetsystem_Backend.Models;
 
+// Model til at definere, hvordan en plads gemmes i databasen
+// Beskriver en plads i en teatersal og dens priskategori
 public class Plads
 {
     public int Id { get; set; }

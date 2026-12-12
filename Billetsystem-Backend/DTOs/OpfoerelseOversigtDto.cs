@@ -1,5 +1,7 @@
 namespace Billetsystem_Backend.DTOs;
 
+// DTO til at definere, hvilke oplysninger om opførelser der overføres
+// fra backenden til opførelsesoversigten på Opret opførelser (administratorside 2)
 public class OpfoerelseOversigtDto
 {
     public int Id { get; set; }
