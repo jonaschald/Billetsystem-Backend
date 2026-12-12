@@ -9,19 +9,19 @@ namespace Billetsystem_Backend.Services;
 // Service til at håndtere login og validering af brugerens loginoplysninger
 public class AuthService : IAuthService
 {
-    private readonly BilletDbContext _dbContext;
+    private readonly BilletDbContext _context;
     private readonly PasswordHasher<Bruger> _passwordHasher = new();
 
-    public AuthService(BilletDbContext dbContext)
+    public AuthService(BilletDbContext context)
     {
-        _dbContext = dbContext;
+        _context = context;
     }
 
     // Kontrollerer brugerens loginoplysninger fra loginsiden
     public async Task<Bruger?> LoginAsync(LoginDto loginDto)
     {
         // Henter brugeren og den tilhørende rolle ud fra navn eller e-mail
-        var bruger = await _dbContext.Brugere
+        var bruger = await _context.Brugere
             .Include(b => b.Rolle)
             .SingleOrDefaultAsync(b =>
                 b.Email == loginDto.NavnEllerEmail ||
